@@ -1,6 +1,6 @@
 - id: openapi-generator
-  name: openapi-generator-cli
-  description: Run openapi-generator-cli (bundled JDK, no Java install required).
+  name: openapi-generator
+  description: Run openapi-generator-cli
   entry: openapi-generator-cli
   language: python
   files: (^|/)(openapi|.*[.](json|ya?ml))$
