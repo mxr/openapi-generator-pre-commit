@@ -6,38 +6,82 @@ on:
   pull_request:
   push:
     branches: [main]
-  schedule:
-  - cron: 15 8 * * *
 
 permissions: {}
 
 jobs:
-  build:
-    name: main
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
+  changes:
+    runs-on: ubuntu-26.04
+    outputs:
+      project_files: ${{ steps.filter.outputs.project_files }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+    - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+      id: filter
       with:
-        python-version: '3.14'
-    - run: pip install git+https://github.com/pre-commit/pre-commit-mirror-maker@3ba0917481261fbcac7ab75ca02c23afc163f4b7
-    - run: git config --global user.name 'Github Actions'
-    - run: git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-    - run: |
-        pre-commit-mirror . \
-          --language python \
-          --package-name 'openapi-generator-cli[jdk4py]' \
-          --id openapi-generator-cli \
-          --entry openapi-generator-cli \
-          --files-regex '(^|/)(openapi|.*[.](json|ya?ml))$' \
-          --no-pass-filenames
-    - run: |
-        git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
-        git push origin HEAD:refs/heads/main --tags
-      env:
-        GH_TOKEN: ${{ secrets.MIRROR_PUSH_TOKEN }}
+        filters: |
+          project_files:
+            - .github/workflows/main.yml
+            - '**/*.py'
+            - '**/*.toml'
+            - uv.lock
+
+  main-real:
+    needs: [changes]
+    if: needs.changes.outputs.project_files == 'true'
+    uses: mxr/workflows/.github/workflows/tox-uv.yml@3a7c6eb381a0464b3e102d92616439dfeac92e26 # v0.3.0
+    with:
+      env: '["py311", "py312", "py313", "py314", "py315", "pypy311"]'
+      os: ubuntu-26.04
+      # renovate: datasource=pypi depName=uv
+      uv-version: 0.13.9
+      # renovate: datasource=pypi depName=tox
+      tox-version: 4.67.15
+      # renovate: datasource=pypi depName=tox-uv
+      tox-uv-version: 1.37.9
+  main:
+    needs: [changes, main-real]
+    if: always()
+    runs-on: ubuntu-26.04
+    steps:
+    - env:
+        PROJECT_FILES: ${{ needs.changes.outputs.project_files }}
+        MAIN_REAL_RESULT: ${{ needs.main-real.result }}
+      run: |
+        if [ "$PROJECT_FILES" != "true" ]; then
+          exit 0
+        fi
+        if [ "$MAIN_REAL_RESULT" != "success" ]; then
+          exit 1
+        fi
+
+  main-win-real:
+    needs: [changes]
+    if: needs.changes.outputs.project_files == 'true'
+    uses: mxr/workflows/.github/workflows/tox-uv.yml@3a7c6eb381a0464b3e102d92616439dfeac92e26 # v0.3.0
+    with:
+      env: '["py311"]'
+      os: windows-2025
+      # renovate: datasource=pypi depName=uv
+      uv-version: 0.13.9
+      # renovate: datasource=pypi depName=tox
+      tox-version: 4.67.15
+      # renovate: datasource=pypi depName=tox-uv
+      tox-uv-version: 1.37.9
+  main-win:
+    needs: [changes, main-win-real]
+    if: always()
+    runs-on: ubuntu-26.04
+    steps:
+    - env:
+        PROJECT_FILES: ${{ needs.changes.outputs.project_files }}
+        MAIN_WIN_REAL_RESULT: ${{ needs.main-win-real.result }}
+      run: |-
+        if [ "$PROJECT_FILES" != "true" ]; then
+          exit 0
+        fi
+        if [ "$MAIN_WIN_REAL_RESULT" != "success" ]; then
+          exit 1
+        fi

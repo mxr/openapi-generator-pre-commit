@@ -2,9 +2,7 @@ from __future__ import annotations
 
 from setuptools import setup
 
+# kept out of pyproject.toml so renovate leaves it to bump-openapi-generator.yml
+VERSION = "7.28.0"
 
-setup(
-    name='pre_commit_placeholder_package',
-    version='0.0.0',
-    install_requires=['openapi-generator-cli[jdk4py]==7.25.0'],
-)
+setup(version=VERSION, install_requires=[f"openapi-generator-cli[jdk4py]=={VERSION}"])

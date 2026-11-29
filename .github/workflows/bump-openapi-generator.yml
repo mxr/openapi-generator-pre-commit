@@ -1,0 +1,42 @@
+name: bump-openapi-generator
+
+on:
+  schedule:
+  - cron: 15 8 * * *
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  bump:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Check for new openapi-generator-cli version
+      id: check
+      run: |
+        current="$(grep -oP '^VERSION = "\K[^"]+' setup.py)"
+        latest="$(curl -sSf https://pypi.org/pypi/openapi-generator-cli/json | jq -r .info.version)"
+        echo "current=$current" >> "$GITHUB_OUTPUT"
+        echo "latest=$latest" >> "$GITHUB_OUTPUT"
+        if [ "$current" != "$latest" ]; then
+          echo "new=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Bump version, tag, and push
+      if: steps.check.outputs.new == 'true'
+      env:
+        CURRENT: ${{ steps.check.outputs.current }}
+        LATEST: ${{ steps.check.outputs.latest }}
+        GH_TOKEN: ${{ secrets.MIRROR_PUSH_TOKEN }}
+      run: |
+        sed -i "s/^VERSION = \"$CURRENT\"/VERSION = \"$LATEST\"/" setup.py
+        git config user.name 'Github Actions'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git commit setup.py -m "openapi-generator-cli $LATEST"
+        git tag "v$LATEST"
+        git remote set-url origin "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+        git push origin HEAD:refs/heads/main --tags
