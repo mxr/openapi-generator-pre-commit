@@ -1,4 +1,9 @@
-stack: [python]
+stack: [mirror, python]
 opt:
+  mirror:
+    engine: lockstep
+    package: openapi-generator-cli
+    registry: pypi
+    version-file: setup.py
   python:
     min-version: '3.11'
