@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from setuptools import setup
 
-# kept out of pyproject.toml so renovate leaves it to bump-openapi-generator.yml
+# bumped with daily cron in bump-openapi-generator.yml based on upstream release
 VERSION = "7.25.0"
 
 setup(version=VERSION, install_requires=[f"openapi-generator-cli[jdk4py]=={VERSION}"])
