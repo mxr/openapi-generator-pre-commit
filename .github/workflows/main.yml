@@ -36,16 +36,16 @@ jobs:
   main-real:
     needs: [changes]
     if: needs.changes.outputs.project_files == 'true'
-    uses: mxr/workflows/.github/workflows/tox-uv.yml@5c57ccf1f20960bc8902bccf16d72a4e1273ad60 # v0.3.2
+    uses: mxr/workflows/.github/workflows/tox-uv.yml@31c9f686872c69206965faef0a323ec938896c5d # v0.4.1
     with:
       env: '["py311", "py312", "py313", "py314", "py315", "pypy311"]'
       os: ubuntu-26.04
       # renovate: datasource=pypi depName=uv
-      uv-version: 0.13.9
+      uv-version: 0.14.0
       # renovate: datasource=pypi depName=tox
-      tox-version: 4.67.15
+      tox-version: 4.71.1
       # renovate: datasource=pypi depName=tox-uv
-      tox-uv-version: 1.37.9
+      tox-uv-version: 1.40.1
   main:
     needs: [changes, main-real]
     if: always()
@@ -66,16 +66,16 @@ jobs:
   main-win-real:
     needs: [changes]
     if: needs.changes.outputs.project_files == 'true'
-    uses: mxr/workflows/.github/workflows/tox-uv.yml@5c57ccf1f20960bc8902bccf16d72a4e1273ad60 # v0.3.2
+    uses: mxr/workflows/.github/workflows/tox-uv.yml@31c9f686872c69206965faef0a323ec938896c5d # v0.4.1
     with:
       env: '["py311"]'
       os: windows-2025
       # renovate: datasource=pypi depName=uv
-      uv-version: 0.13.9
+      uv-version: 0.14.0
       # renovate: datasource=pypi depName=tox
-      tox-version: 4.67.15
+      tox-version: 4.71.1
       # renovate: datasource=pypi depName=tox-uv
-      tox-uv-version: 1.37.9
+      tox-uv-version: 1.40.1
   main-win:
     needs: [changes, main-win-real]
     if: always()
